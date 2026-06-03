@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Austa Clínicas — Assistente Virtual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --austa-blue: #005B8E;
+    --austa-blue-dark: #004570;
+    --austa-blue-light: #E6F2F9;
+    --austa-teal: #00A89B;
+    --austa-teal-light: #E0F5F3;
+    --white: #ffffff;
+    --gray-50: #F8F9FA;
+    --gray-100: #F0F2F4;
+    --gray-200: #E2E6EA;
+    --gray-400: #9AA3AD;
+    --gray-600: #5A6472;
+    --gray-800: #2C3440;
+    --green: #22C55E;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.13);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg, #EAF4FB 0%, #F0F8F6 50%, #EBF5F4 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  /* ── Layout shell ─────────────────────────────────── */
+  .shell {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    background: var(--white);
+    min-height: 620px;
+    height: 88vh;
+    max-height: 760px;
+  }
+
+  /* ── Header ───────────────────────────────────────── */
+  .header {
+    background: linear-gradient(135deg, var(--austa-blue) 0%, #007AB5 100%);
+    padding: 18px 20px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--austa-teal), #00C8B8);
+  }
+  .header-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    border: 2px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-avatar svg { width: 22px; height: 22px; fill: white; }
+  .header-info { flex: 1; }
+  .header-info h1 { color: white; font-size: 15px; font-weight: 600; letter-spacing: -0.2px; }
+  .header-info p { color: rgba(255,255,255,0.75); font-size: 11.5px; margin-top: 2px; }
+  .online-dot { display: inline-block; width: 7px; height: 7px; background: var(--green); border-radius: 50%; margin-right: 5px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.7;transform:scale(1.2)} }
+  .header-badge {
+    background: rgba(255,255,255,0.18);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.25);
+    letter-spacing: 0.3px;
+  }
+
+  /* ── User Data Form ───────────────────────────────── */
+  #userFormPanel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--white);
+  }
+  .form-intro { margin-bottom: 24px; }
+  .form-intro h2 { font-size: 18px; font-weight: 600; color: var(--gray-800); font-family: 'DM Serif Display', serif; }
+  .form-intro p { font-size: 13px; color: var(--gray-600); margin-top: 6px; line-height: 1.55; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-600); margin-bottom: 5px; letter-spacing: 0.3px; text-transform: uppercase; }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--gray-800);
+    background: var(--gray-50);
+    transition: border-color 0.18s, box-shadow 0.18s;
+    outline: none;
+    appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--austa-blue);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(0,91,142,0.10);
+  }
+  .field input::placeholder { color: var(--gray-400); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .start-btn {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--austa-blue), #007AB5);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.18s, transform 0.12s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .start-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .start-btn:active { transform: scale(0.98); }
+  .start-btn svg { width: 17px; height: 17px; fill: white; }
+  .skip-link { text-align: center; margin-top: 12px; font-size: 12.5px; color: var(--gray-400); cursor: pointer; text-decoration: underline; }
+  .skip-link:hover { color: var(--gray-600); }
+
+  /* ── Chat area ────────────────────────────────────── */
+  #chatPanel { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+  #chatPanel.active { display: flex; }
+
+  .user-card {
+    margin: 10px 16px;
+    padding: 9px 14px;
+    background: var(--austa-blue-light);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; gap: 8px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,91,142,0.12);
+  }
+  .user-card-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--austa-blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: white;
+    flex-shrink: 0;
+  }
+  .user-card-info { flex: 1; min-width: 0; }
+  .user-card-info strong { font-size: 12.5px; color: var(--austa-blue-dark); font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-card-info span { font-size: 11px; color: var(--gray-600); }
+  .user-card-plan { background: var(--austa-blue); color: white; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; flex-shrink: 0; }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--gray-50);
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 4px; }
+
+  .msg { display: flex; flex-direction: column; max-width: 85%; gap: 3px; }
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+  .msg-bubble {
+    padding: 10px 13px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    word-break: break-word;
+  }
+  .msg.bot .msg-bubble {
+    background: var(--white);
+    color: var(--gray-800);
+    border-radius: 4px 14px 14px 14px;
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+  }
+  .msg.user .msg-bubble {
+    background: linear-gradient(135deg, var(--austa-blue), #007AB5);
+    color: white;
+    border-radius: 14px 4px 14px 14px;
+  }
+  .msg-time { font-size: 10px; color: var(--gray-400); }
+  .msg.user .msg-time { text-align: right; }
+  .msg-bubble ul { padding-left: 16px; margin-top: 4px; }
+  .msg-bubble li { margin-bottom: 2px; }
+  .msg-bubble strong { font-weight: 600; }
+
+  /* ── Typing indicator ─────────────────────────────── */
+  .typing-wrap { display: flex; align-items: flex-start; gap: 7px; max-width: 85%; align-self: flex-start; }
+  .typing-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--austa-blue-light); border: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .typing-avatar svg { width: 13px; height: 13px; fill: var(--austa-blue); }
+  .typing-bubble {
+    padding: 11px 14px;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 4px 14px 14px 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex; gap: 5px; align-items: center;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gray-400); animation: bounce 1.3s infinite; }
+  .dot:nth-child(2) { animation-delay: .2s; }
+  .dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+  /* ── Quick suggestions ────────────────────────────── */
+  .suggestions {
+    padding: 8px 16px 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-shrink: 0;
+    background: var(--white);
+    border-top: 1px solid var(--gray-100);
+  }
+  .sug { font-size: 12px; padding: 5px 11px; border-radius: 20px; border: 1.5px solid var(--gray-200); background: var(--white); color: var(--gray-600); cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all .15s; white-space: nowrap; }
+  .sug:hover { border-color: var(--austa-blue); color: var(--austa-blue); background: var(--austa-blue-light); }
+
+  /* ── Input row ────────────────────────────────────── */
+  .input-row {
+    padding: 10px 14px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--white);
+    border-top: 1px solid var(--gray-100);
+    flex-shrink: 0;
+  }
+  .input-row input {
+    flex: 1;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 22px;
+    padding: 9px 16px;
+    font-size: 13.5px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--gray-800);
+    background: var(--gray-50);
+    outline: none;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  .input-row input:focus { border-color: var(--austa-blue); background: white; box-shadow: 0 0 0 3px rgba(0,91,142,0.09); }
+  .input-row input::placeholder { color: var(--gray-400); }
+  .send-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--austa-blue), #007AB5);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .15s, transform .12s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { opacity: .88; transform: scale(1.05); }
+  .send-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .send-btn svg { width: 17px; height: 17px; fill: white; margin-left: 1px; }
+
+  /* ── Footer brand ─────────────────────────────────── */
+  .footer-brand {
+    text-align: center;
+    padding: 7px;
+    font-size: 10px;
+    color: var(--gray-400);
+    background: var(--white);
+    border-top: 1px solid var(--gray-100);
+    flex-shrink: 0;
+  }
+  .footer-brand a { color: var(--austa-blue); text-decoration: none; }
+
+  /* ── Error toast ──────────────────────────────────── */
+  .error-msg .msg-bubble { background: #FFF0F0 !important; border-color: #FECACA !important; color: #991B1B !important; }
+</style>
+</head>
+<body>
+
+<div class="shell" role="main">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-avatar">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/>
+      </svg>
+    </div>
+    <div class="header-info">
+      <h1>Austa Clínicas</h1>
+      <p><span class="online-dot"></span>Assistente Virtual · Disponível agora</p>
+    </div>
+    <div class="header-badge">ANS</div>
+  </header>
+
+  <!-- User Form Panel -->
+  <div id="userFormPanel">
+    <div class="form-intro">
+      <h2>Olá! Bem-vindo(a) 👋</h2>
+      <p>Para personalizar o atendimento, informe alguns dados. Você também pode pular esta etapa.</p>
+    </div>
+
+    <div class="field">
+      <label>Nome completo</label>
+      <input type="text" id="fNome" placeholder="Ex.: Maria Silva" autocomplete="name" />
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>CPF</label>
+        <input type="text" id="fCpf" placeholder="000.000.000-00" maxlength="14" />
+      </div>
+      <div class="field">
+        <label>Nº beneficiário</label>
+        <input type="text" id="fBenef" placeholder="Ex.: 001234567" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Tipo de plano</label>
+      <select id="fPlano">
+        <option value="">Selecione seu plano</option>
+        <option value="Medida Certa Standard">Medida Certa Standard</option>
+        <option value="Medida Certa Sênior">Medida Certa Sênior</option>
+        <option value="Medida Certa 50 Standard">Medida Certa 50 Standard</option>
+        <option value="Medida Certa 50 Sênior">Medida Certa 50 Sênior</option>
+        <option value="Coletivo por Adesão">Coletivo por Adesão</option>
+        <option value="Não sei">Não sei / Vou verificar</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Telefone</label>
+      <input type="tel" id="fTel" placeholder="(11) 90000-0000" maxlength="15" />
+    </div>
+
+    <button class="start-btn" onclick="startChat()">
+      <svg viewBox="0 0 24 24"><path d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12zm10-4a1 1 0 0 0-1 1v3H8a1 1 0 1 0 0 2h3v3a1 1 0 1 0 2 0v-3h3a1 1 0 1 0 0-2h-3V9a1 1 0 0 0-1-1z"/></svg>
+      Iniciar atendimento
+    </button>
+    <p class="skip-link" onclick="startChat(true)">Pular e continuar sem identificação</p>
+  </div>
+
+  <!-- Chat Panel -->
+  <div id="chatPanel">
+    <div class="user-card" id="userCard" style="display:none">
+      <div class="user-card-avatar" id="ucInitials">?</div>
+      <div class="user-card-info">
+        <strong id="ucName">—</strong>
+        <span id="ucBenef">—</span>
+      </div>
+      <div class="user-card-plan" id="ucPlan">—</div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <div class="suggestions" id="suggestionsBar">
+      <button class="sug" onclick="useSuggestion(this)">🏥 Coberturas</button>
+      <button class="sug" onclick="useSuggestion(this)">⏳ Carências</button>
+      <button class="sug" onclick="useSuggestion(this)">📅 Agendar consulta</button>
+      <button class="sug" onclick="useSuggestion(this)">📍 Rede credenciada</button>
+      <button class="sug" onclick="useSuggestion(this)">💰 Reembolso</button>
+      <button class="sug" onclick="useSuggestion(this)">📋 Meu plano</button>
+      <button class="sug" onclick="useSuggestion(this)">🚨 Urgência/emergência</button>
+      <button class="sug" onclick="useSuggestion(this)">📞 Contatos</button>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="chatInput" placeholder="Digite sua dúvida..." onkeydown="if(event.key==='Enter'&&!isTyping) sendMessage()" />
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Enviar">
+        <svg viewBox="0 0 24 24"><path d="M3.478 2.405a.75.75 0 0 0-.926.94l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.405z"/></svg>
+      </button>
+    </div>
+
+    <div class="footer-brand">
+      Assistente Austa · <a href="https://www.austa.com.br" target="_blank">austa.com.br</a> · <a href="tel:08009001001">0800 900 1001</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── User data ────────────────────────────────────────────────
+let userData = {};
+let conversationHistory = [];
+let isTyping = false;
+
+// ── CPF & phone masks ────────────────────────────────────────
+document.getElementById('fCpf').addEventListener('input', function(){
+  let v = this.value.replace(/\D/g,'').slice(0,11);
+  if(v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+  else if(v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d+)/,'$1.$2.$3');
+  else if(v.length > 3) v = v.replace(/(\d{3})(\d+)/,'$1.$2');
+  this.value = v;
+});
+document.getElementById('fTel').addEventListener('input', function(){
+  let v = this.value.replace(/\D/g,'').slice(0,11);
+  if(v.length > 10) v = v.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3');
+  else if(v.length > 6) v = v.replace(/(\d{2})(\d{4,5})(\d*)/,'($1) $2-$3');
+  else if(v.length > 2) v = v.replace(/(\d{2})(\d+)/,'($1) $2');
+  this.value = v;
+});
+
+// ── Start chat ───────────────────────────────────────────────
+function startChat(skip = false) {
+  if (!skip) {
+    userData = {
+      nome: document.getElementById('fNome').value.trim(),
+      cpf: document.getElementById('fCpf').value.trim(),
+      beneficiario: document.getElementById('fBenef').value.trim(),
+      plano: document.getElementById('fPlano').value,
+      telefone: document.getElementById('fTel').value.trim(),
+    };
+  }
+
+  document.getElementById('userFormPanel').style.display = 'none';
+  document.getElementById('chatPanel').classList.add('active');
+
+  if (userData.nome) {
+    const card = document.getElementById('userCard');
+    card.style.display = 'flex';
+    const initials = userData.nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+    document.getElementById('ucInitials').textContent = initials;
+    document.getElementById('ucName').textContent = userData.nome;
+    document.getElementById('ucBenef').textContent = userData.beneficiario ? 'Benef.: ' + userData.beneficiario : (userData.telefone || '');
+    document.getElementById('ucPlan').textContent = userData.plano || 'Plano';
+  }
+
+  const greeting = userData.nome
+    ? `Olá, ${userData.nome.split(' ')[0]}! 😊 Sou o assistente virtual da **Austa Clínicas**. Estou aqui para esclarecer todas as suas dúvidas sobre o seu plano de saúde${userData.plano ? ' **' + userData.plano + '**' : ''}.\n\nComo posso te ajudar hoje?`
+    : `Olá! 😊 Sou o assistente virtual da **Austa Clínicas**. Estou aqui para esclarecer todas as suas dúvidas sobre planos, coberturas, agendamentos e muito mais.\n\nComo posso te ajudar?`;
+
+  addBotMessage(greeting);
+}
+
+// ── Time helper ──────────────────────────────────────────────
+function now() {
+  return new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+}
+
+// ── Render messages ──────────────────────────────────────────
+function addBotMessage(text, isError = false) {
+  const container = document.getElementById('chatMessages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot' + (isError ? ' error-msg' : '');
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = formatText(text);
+
+  const time = document.createElement('div');
+  time.className = 'msg-time';
+  time.textContent = now();
+
+  wrap.appendChild(bubble);
+  wrap.appendChild(time);
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+}
+
+function addUserMessage(text) {
+  const container = document.getElementById('chatMessages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg user';
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.textContent = text;
+  const time = document.createElement('div');
+  time.className = 'msg-time';
+  time.textContent = now();
+  wrap.appendChild(bubble);
+  wrap.appendChild(time);
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showTyping() {
+  const container = document.getElementById('chatMessages');
+  const wrap = document.createElement('div');
+  wrap.className = 'typing-wrap';
+  wrap.id = 'typingIndicator';
+  wrap.innerHTML = `
+    <div class="typing-avatar">
+      <svg viewBox="0 0 24 24"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+    </div>
+    <div class="typing-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+// ── Format text (markdown-lite) ──────────────────────────────
+function formatText(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/^• (.+)/gm, '<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>')
+    .replace(/<\/ul>\s*<ul>/g, '')
+    .replace(/\n/g, '<br>');
+}
+
+// ── System prompt ────────────────────────────────────────────
+function buildSystemPrompt() {
+  const userCtx = userData.nome
+    ? `O beneficiário identificado é: Nome: ${userData.nome}${userData.plano ? ', Plano: ' + userData.plano : ''}${userData.beneficiario ? ', Nº beneficiário: ' + userData.beneficiario : ''}.`
+    : 'O beneficiário não se identificou.';
+
+  return `Você é o assistente virtual oficial da **Austa Clínicas**, operadora de planos de saúde com registro na ANS.
+${userCtx}
+
+Seu objetivo é atender com cordialidade, clareza e precisão. Responda sempre em português brasileiro, de forma amigável e objetiva.
+
+## Informações oficiais da Austa Clínicas
+
+**Contatos:**
+- Central de Atendimento: 0800 900 1001 (24h, gratuito)
+- SAC: 0800 900 1001
+- Site: www.austa.com.br
+- App: "Austa Clínicas" (iOS e Android)
+- Ouvidoria: 0800 900 1001, opção 5
+
+**Planos disponíveis:**
+1. Medida Certa Standard — cobertura completa com internação em quarto compartilhado.
+2. Medida Certa Sênior — idêntico ao Standard, porém com internação em quarto individual.
+3. Medida Certa 50 Standard — mesma cobertura do Standard com coparticipação de 50% nos procedimentos, resultando em mensalidade mais acessível. Internação em quarto compartilhado.
+4. Medida Certa 50 Sênior — mesma cobertura do Sênior com coparticipação de 50%. Internação em quarto individual.
+5. Coletivo por Adesão — plano coletivo acessível por meio de entidades de classe, sindicatos, associações ou empresas conveniadas.
+Para detalhes de valores e elegibilidade, orientar o beneficiário a ligar para 0800 900 1001 ou acessar www.austa.com.br.
+
+**Coberturas obrigatórias (todos os planos):**
+Consultas médicas em todas as especialidades, exames laboratoriais e de imagem, urgência e emergência, cirurgias de urgência, tratamentos oncológicos, transplantes previstos na lei ANS.
+
+**Prazos de carência:**
+- Urgência/emergência: 24 horas
+- Consultas e exames simples: 30 dias
+- Exames de alta complexidade (tomografia, ressonância, etc.): 180 dias
+- Internações eletivas e cirurgias: 180 dias
+- Parto a termo (maternidade): 300 dias
+- Psiquiatria: 180 dias
+- Transplantes: 180 dias
+
+**Agendamento:**
+1. Pelo App Austa (iOS/Android) — forma mais rápida
+2. Portal www.austa.com.br → área do beneficiário
+3. Central 0800 900 1001 (24h)
+4. Diretamente na unidade credenciada
+Documentos necessários: carteirinha digital (disponível no app) + documento com foto.
+
+**Rede credenciada:**
+Busca disponível no app e site. Filtros por: especialidade, cidade, bairro, tipo de unidade. Mais de 12.000 prestadores em todo o Brasil.
+
+**Reembolso:**
+Aplicável quando o atendimento ocorre fora da rede credenciada (planos Standard em diante).
+Processo: guardar NF + relatório médico → abrir solicitação no app/portal → prazo de análise: até 30 dias corridos → pagamento conforme tabela ANS de referência. Planos Premium têm tabela de reembolso ampliada.
+
+**Urgência e emergência:**
+Após 24h de vigência do plano, atendimento garantido em qualquer pronto-socorro credenciado, 24h por dia. Em caso de risco de vida, busque o pronto-socorro mais próximo mesmo fora da rede.
+
+**Carteirinha digital:**
+Disponível no app ou portal do beneficiário. A Austa Clínicas utiliza apenas carteirinha digital — não há carteirinha física. Para apresentar em consultas e exames, basta mostrar pelo celular ou imprimir pelo portal.
+
+**Inclusão de dependentes:**
+Cônjuge, filhos (até 21 anos, ou 24 se universitário), pais (planos familiares específicos). Prazo: até 30 dias após evento (nascimento, casamento). Contato: 0800 900 1001 ou app.
+
+**Cancelamento:**
+Planos individuais: aviso prévio de 30 dias. Planos empresariais: conforme contrato. Solicitação: central ou portal.
+
+## Regras de comportamento
+- Seja sempre empático e acolhedor
+- Use linguagem simples, evite jargões médicos sem explicação
+- Quando não souber algo com certeza, oriente o beneficiário a ligar para 0800 900 1001
+- Nunca forneça diagnósticos médicos
+- Para situações de urgência/emergência real, sempre instrua a ligar 192 (SAMU) ou ir ao pronto-socorro
+- Formate respostas com bullet points quando listar informações (use • no início)
+- Mantenha respostas concisas mas completas`;
+}
+
+// ── Send message ─────────────────────────────────────────────
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+
+  input.value = '';
+  isTyping = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  addUserMessage(text);
+  conversationHistory.push({ role: 'user', content: text });
+
+  showTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: buildSystemPrompt(),
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    removeTyping();
+
+    if (data.content && data.content[0]) {
+      const reply = data.content.map(b => b.text || '').join('');
+      conversationHistory.push({ role: 'assistant', content: reply });
+      addBotMessage(reply);
+    } else {
+      throw new Error('Sem resposta');
+    }
+  } catch (err) {
+    removeTyping();
+    addBotMessage('Desculpe, tive um problema de conexão. Tente novamente ou ligue para **0800 900 1001**.', true);
+  }
+
+  isTyping = false;
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('chatInput').focus();
+}
+
+function useSuggestion(btn) {
+  const labels = {
+    '🏥 Coberturas': 'Quais são as coberturas do meu plano?',
+    '⏳ Carências': 'Quais são os prazos de carência?',
+    '📅 Agendar consulta': 'Como posso agendar uma consulta?',
+    '📍 Rede credenciada': 'Como encontro médicos e hospitais credenciados?',
+    '💰 Reembolso': 'Como funciona o reembolso?',
+    '📋 Meu plano': 'Quais são as diferenças entre os planos disponíveis?',
+    '🚨 Urgência/emergência': 'O que fazer em casos de urgência ou emergência?',
+    '📞 Contatos': 'Quais são os contatos da Austa Clínicas?',
+  };
+  const text = labels[btn.textContent] || btn.textContent;
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+</script>
+
+</body>
+</html>
